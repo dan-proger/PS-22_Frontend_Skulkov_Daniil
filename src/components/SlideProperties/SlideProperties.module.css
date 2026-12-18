@@ -1,0 +1,25 @@
+.properties {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 220px;
+    padding: 16px;
+    background: #f8fafc;
+    border-left: 1px solid #cbd5e1;
+}
+
+.properties label,
+.textForm {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.colors {
+    display: flex;
+    gap: 16px;
+}
+
+.properties select {
+    padding: 8px;
+}

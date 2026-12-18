@@ -1,0 +1,17 @@
+.selection {
+    width: 220px;
+    padding: 16px;
+    background: #f8fafc;
+}
+
+.workspace {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    background: #e2e8f0;
+    overflow: auto;
+}

@@ -1,0 +1,11 @@
+.preview {
+    position: relative;
+    width: 800px;
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    flex-shrink: 0;
+    max-width: 100%;
+    overflow: hidden;
+    background-color: white;
+    outline: 1px solid #ccc;
+}

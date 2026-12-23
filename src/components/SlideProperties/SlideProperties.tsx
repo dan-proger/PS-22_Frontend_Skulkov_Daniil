@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import type { Slide } from '../../types/slide.js';
-import { dispatch } from '../../editor.js';
+import { useAppDispatch } from '../../store/hooks.js';
 import {
     clearSlideBackground,
     setSlideBackgroundImage,
     setSlideBackgroundColor,
     setSlideBackgroundGradient,
-    updateSlide,
-} from '../../functions/slide.js';
-import { addTextObject } from '../../functions/objects.js';
+    addTextObject,
+} from '../../store/slices/presentationSlice.js';
 import { useImageFile } from '../../hooks/useImageFile.js';
 import { Button } from '../Button/Button.js';
 import { TextInput } from '../TextInput/TextInput.js';
@@ -16,36 +15,26 @@ import { ColorField } from '../ColorField/ColorField.js';
 import styles from './SlideProperties.module.css';
 
 function SlideProperties({ slide }: { slide: Slide }) {
+    const dispatch = useAppDispatch();
     const [showBackground, setShowBackground] = useState(true);
     const background = slide.background;
     const gradient = background?.type === 'gradient' ? background : null;
     const backgroundColor = background?.type === 'color' ? background.color : '#ffffff';
-    const image = useImageFile((url) => dispatch(updateSlide, setSlideBackgroundImage(slide, url)));
+    const image = useImageFile((url) =>
+        dispatch(setSlideBackgroundImage({ slideId: slide.id, url })),
+    );
 
     function addText(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = event.currentTarget;
         const content = new FormData(form).get('content')?.toString().trim();
         if (!content) return;
-        dispatch(
-            updateSlide,
-            addTextObject(slide, {
-                type: 'text',
-                content,
-                x: 100,
-                y: 260,
-                width: 400,
-                height: 60,
-                fontFamily: 'Arial',
-                fontSize: 24,
-                fontColor: '#222222',
-            }),
-        );
+        dispatch(addTextObject(slide, content));
         form.reset();
     }
 
     function changeGradient(colors: string[], angle: number, kind: 'linear' | 'radial' = 'linear') {
-        dispatch(updateSlide, setSlideBackgroundGradient(slide, { colors, angle, kind }));
+        dispatch(setSlideBackgroundGradient({ colors, angle, kind }));
     }
 
     return (
@@ -65,9 +54,7 @@ function SlideProperties({ slide }: { slide: Slide }) {
                         key={`${background?.type}:${backgroundColor}`}
                         label="Цвет фона"
                         value={backgroundColor}
-                        onApply={(color) =>
-                            dispatch(updateSlide, setSlideBackgroundColor(slide, color))
-                        }
+                        onApply={(color) => dispatch(setSlideBackgroundColor(color))}
                     />
                     <TextInput
                         ref={image.input}
@@ -137,10 +124,7 @@ function SlideProperties({ slide }: { slide: Slide }) {
                             )}
                         </>
                     )}
-                    <Button
-                        text="Убрать фон"
-                        onClick={() => dispatch(updateSlide, clearSlideBackground(slide))}
-                    />
+                    <Button text="Убрать фон" onClick={() => dispatch(clearSlideBackground())} />
                 </>
             )}
         </div>

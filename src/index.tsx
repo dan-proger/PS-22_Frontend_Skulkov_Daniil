@@ -1,31 +1,14 @@
 import { createRoot } from 'react-dom/client';
-import { App } from './components/App/App.js';
+import { Provider } from 'react-redux';
+import { store } from './store/index.js';
+import { setPresentation } from './store/slices/presentationSlice.js';
 import { createTestPresentation } from './data.js';
-import {
-    addEditorChangeHandler,
-    getPreviewMode,
-    getState,
-    setInitialState,
-    setPreviewMode,
-} from './editor.js';
+import { App } from './components/App/App.js';
 
-const initialData = createTestPresentation();
-setInitialState(initialData);
+store.dispatch(setPresentation(createTestPresentation()));
 
-const root = createRoot(document.getElementById('root')!);
-
-function renderApp(): void {
-    const presentation = getState();
-    if (presentation) {
-        root.render(<App presentation={presentation} />);
-    }
-}
-
-renderApp();
-addEditorChangeHandler(renderApp);
-
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && getPreviewMode()) {
-        setPreviewMode(false);
-    }
-});
+createRoot(document.getElementById('root')!).render(
+    <Provider store={store}>
+        <App />
+    </Provider>,
+);

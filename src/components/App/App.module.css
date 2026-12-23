@@ -1,16 +1,17 @@
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: "Segoe UI", Arial, sans-serif;
     color: #172033;
 }
 
 .appContainer {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
 }
 
 .mainArea {
     display: flex;
     flex: 1;
+    min-height: 0;
 }

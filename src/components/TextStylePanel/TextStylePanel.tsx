@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
-import { dispatch } from '../../editor.js';
-import { updateSlide } from '../../functions/slide.js';
-import { updateTextObjectStyle } from '../../functions/objects.js';
-import type { Slide } from '../../types/slide.js';
+import { useAppDispatch } from '../../store/hooks.js';
+import { updateTextObjectStyle } from '../../store/slices/presentationSlice.js';
 import type { TextObject } from '../../types/objects.js';
 import { TextInput } from '../TextInput/TextInput.js';
 import { Button } from '../Button/Button.js';
 import { ColorField } from '../ColorField/ColorField.js';
 import styles from './TextStylePanel.module.css';
 
-function TextStylePanel({ slide, object }: { slide: Slide; object: TextObject }) {
+function TextStylePanel({ object }: { object: TextObject }) {
+    const dispatch = useAppDispatch();
     const [fontFamily, setFontFamily] = useState(object.fontFamily);
     const [size, setSize] = useState(String(object.fontSize));
 
@@ -20,8 +19,7 @@ function TextStylePanel({ slide, object }: { slide: Slide; object: TextObject })
 
     function apply(change: Partial<Pick<TextObject, 'fontSize' | 'fontFamily' | 'fontColor'>>) {
         dispatch(
-            updateSlide,
-            updateTextObjectStyle(slide, {
+            updateTextObjectStyle({
                 objectId: object.id,
                 fontFamily,
                 fontColor: object.fontColor,

@@ -1,16 +1,21 @@
 import { it, expect } from 'vitest';
 import { createTestPresentation } from '../data.js';
 import { transformSlide } from '../functions/transform.js';
+import { store } from '../store/index.js';
 import {
-    dispatch,
-    getState,
-    getHistoryState,
-    redo,
-    setInitialState,
+    addSlide,
+    transformObjects,
+    setPresentation,
     undo,
+    redo,
+} from '../store/slices/presentationSlice.js';
+import {
+    getPresentation,
     getActiveSlideId,
-} from '../editor.js';
-import { addSlide, updateSlide } from '../functions/slide.js';
+    getCanRedo,
+    getCanUndo,
+} from '../store/slices/selectors.js';
+const { dispatch, getState } = store;
 
 const presentation = createTestPresentation();
 const slide = presentation.slides[0];
@@ -23,19 +28,20 @@ const gesture = {
 };
 
 it('moves a group in slide coordinates and undoes the whole gesture', () => {
-    setInitialState(presentation);
+    dispatch(setPresentation(presentation));
     const updated = transformSlide(slide, gesture, 30, 10);
     expect(updated.objects.map((item) => [item.x, item.y])).toEqual([
         [90, 30],
         [90, 100],
     ]);
     expect(slide.objects[0].x).toBe(50);
-    dispatch(updateSlide, updated);
-    undo();
-    expect(getState()).toEqual(presentation);
-    expect(getHistoryState()).toEqual({ canUndo: false, canRedo: true });
-    redo();
-    expect(getState()?.slides[0]).toEqual(updated);
+    dispatch(transformObjects({ slideId: slide.id, gesture, x: 30, y: 10 }));
+    dispatch(undo());
+    expect(getPresentation(getState())).toEqual(presentation);
+    expect(getCanUndo(getState())).toBe(false);
+    expect(getCanRedo(getState())).toBe(true);
+    dispatch(redo());
+    expect(getPresentation(getState())?.slides[0]).toEqual(updated);
 });
 
 it('limits resizing to 30 pixels and changes only the target', () => {
@@ -51,13 +57,14 @@ it('limits resizing to 30 pixels and changes only the target', () => {
 });
 
 it('restores slide selection and clears redo after a new command', () => {
-    setInitialState(presentation);
-    dispatch(addSlide, 'New');
-    expect(getActiveSlideId()).toBe(getState()?.slides[3].id);
-    undo();
-    expect(getActiveSlideId()).toBe(slide.id);
-    dispatch(addSlide, 'Different');
-    redo();
-    expect(getHistoryState().canRedo).toBe(false);
-    expect(getState()?.slides[3].name).toBe('Different');
+    dispatch(setPresentation(presentation));
+    dispatch(addSlide(presentation));
+    const originalId = getActiveSlideId(getState());
+    expect(getActiveSlideId(getState())).toBe(getPresentation(getState())?.slides[3].id);
+    dispatch(undo());
+    expect(getActiveSlideId(getState())).toBe(slide.id);
+    dispatch(addSlide(presentation));
+    dispatch(redo());
+    expect(getCanRedo(getState())).toBe(false);
+    expect(getPresentation(getState())?.slides[3].id).not.toBe(originalId);
 });

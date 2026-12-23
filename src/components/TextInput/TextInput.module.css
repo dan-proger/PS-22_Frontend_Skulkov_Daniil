@@ -9,3 +9,12 @@
 .input:focus {
     border-color: #2563eb;
 }
+
+.input[type='color'] {
+    width: 100%;
+    min-width: 76px;
+    height: 36px;
+    padding: 2px 4px;
+    background: white;
+    cursor: pointer;
+}

@@ -1,5 +1,7 @@
 .selection {
     width: 220px;
+    overflow-y: auto;
+    flex-shrink: 0;
     padding: 16px;
     background: #f8fafc;
 }
@@ -14,4 +16,14 @@
     gap: 16px;
     background: #e2e8f0;
     overflow: auto;
+}
+
+.workspace h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.workspace > div {
+    box-shadow: 0 8px 24px #1720331a;
 }

@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useAppSelector } from '../../store/hooks.js';
+import { getSelectedObjects } from '../../store/slices/selectors.js';
 import type { Slide } from '../../types/slide.js';
 import { SlidePreview } from '../SlidePreview/SlidePreview.js';
 import { SlideProperties } from '../SlideProperties/SlideProperties.js';
@@ -7,17 +8,8 @@ import { useSlideEditing, EditingContext } from '../../hooks/useSlideEditing.js'
 import styles from './Workspace.module.css';
 
 function Workspace({ slide }: { slide: Slide }) {
-    const [selected, setSelected] = useState<string[]>([]);
-    const editing = useSlideEditing(slide, selected, setSelected);
-    const objects = useMemo(
-        () => slide.objects.filter((object) => selected.includes(object.id)),
-        [slide, selected],
-    );
-
-    useEffect(() => {
-        if (objects.length !== selected.length) setSelected(objects.map((object) => object.id));
-    }, [objects, selected]);
-
+    const objects = useAppSelector(getSelectedObjects);
+    const editing = useSlideEditing(slide);
     return (
         <>
             <main className={styles.workspace}>
@@ -28,7 +20,7 @@ function Workspace({ slide }: { slide: Slide }) {
             </main>
             {objects.length === 0 && <SlideProperties slide={slide} />}
             {objects.length === 1 && objects[0].type === 'text' && (
-                <TextStylePanel object={objects[0]} slide={slide} />
+                <TextStylePanel object={objects[0]} />
             )}
             {(objects.length > 1 || objects[0]?.type === 'image') && (
                 <div className={styles.selection}>Выбрано объектов: {objects.length}</div>

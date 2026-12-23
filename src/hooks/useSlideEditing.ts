@@ -1,13 +1,20 @@
 import { createContext, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { Slide } from '../types/slide.js';
-import { removeObject } from '../functions/objects.js';
 import { transformSlide } from '../functions/transform.js';
 import type { Gesture } from '../functions/transform.js';
-import { dispatch } from '../editor.js';
-import { updateSlide } from '../functions/slide.js';
+import { useAppDispatch, useAppSelector } from '../store/hooks.js';
+import { getSelectedObjectIds } from '../store/slices/selectors.js';
+import {
+    setSelection,
+    transformObjects,
+    removeSelectedObjects,
+} from '../store/slices/presentationSlice.js';
 
-function useSlideEditing(slide: Slide, selected: string[], setSelected: (ids: string[]) => void) {
+function useSlideEditing(slide: Slide) {
+    const dispatch = useAppDispatch();
+    const selected = useAppSelector(getSelectedObjectIds);
+    const setSelected = (ids: string[]) => dispatch(setSelection(ids));
     const gesture = useRef<Gesture | null>(null);
     const dragged = useRef(false);
     const [draft, setDraft] = useState<Slide | null>(null);
@@ -46,11 +53,18 @@ function useSlideEditing(slide: Slide, selected: string[], setSelected: (ids: st
             setDraft(updated);
         }
         function finish(event: globalThis.MouseEvent) {
-            if (!gesture.current) return;
-            const updated = transformSlide(slide, gesture.current, event.clientX, event.clientY);
+            const current = gesture.current;
             gesture.current = null;
             setDraft(null);
-            if (updated !== slide) dispatch(updateSlide, updated);
+            if (current && dragged.current)
+                dispatch(
+                    transformObjects({
+                        slideId: slide.id,
+                        gesture: current,
+                        x: event.clientX,
+                        y: event.clientY,
+                    }),
+                );
         }
         document.addEventListener('mousemove', move);
         document.addEventListener('mouseup', finish);
@@ -59,7 +73,7 @@ function useSlideEditing(slide: Slide, selected: string[], setSelected: (ids: st
             document.removeEventListener('mousemove', move);
             document.removeEventListener('mouseup', finish);
         };
-    }, [slide]);
+    }, [slide, dispatch]);
 
     useEffect(() => {
         function remove(event: KeyboardEvent) {
@@ -70,12 +84,11 @@ function useSlideEditing(slide: Slide, selected: string[], setSelected: (ids: st
             )
                 return;
             event.preventDefault();
-            dispatch(updateSlide, selected.reduce(removeObject, slide));
-            setSelected([]);
+            dispatch(removeSelectedObjects());
         }
         document.addEventListener('keydown', remove);
         return () => document.removeEventListener('keydown', remove);
-    }, [slide, selected, setSelected]);
+    }, [selected, dispatch]);
 
     return { selected, select, start, clear: () => setSelected([]), slide: draft ?? slide };
 }

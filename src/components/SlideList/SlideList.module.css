@@ -11,10 +11,37 @@
 .slideItem {
     padding: 8px;
     border: 2px solid transparent;
+    border-radius: 10px;
     cursor: pointer;
     background: white;
 }
 
+.slideItem span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.slideItem:hover {
+    background: #e0edff;
+}
+
 .active {
+    color: #1d4ed8;
     border-color: #2563eb;
+}
+
+.actions {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f1f5f9;
+    display: flex;
+    gap: 6px;
+}
+
+.actions button {
+    flex: 1;
+    padding: 8px 4px;
 }

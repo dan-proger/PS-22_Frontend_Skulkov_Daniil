@@ -1,0 +1,30 @@
+.editor {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #132038;
+    color: #cbd8ef;
+    font-size: 14px;
+    padding: 8px 16px;
+}
+
+.line a {
+    margin-right: auto;
+    color: white;
+    text-decoration: none;
+}
+
+.line [role='alert'] {
+    color: #ffc9bb;
+}
+
+.message {
+    margin: 15vh auto;
+    text-align: center;
+}

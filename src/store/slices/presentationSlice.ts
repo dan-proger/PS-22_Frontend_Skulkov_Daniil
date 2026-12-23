@@ -1,3 +1,5 @@
+import { fetchDocument, createDocument, deleteDocument, signOut } from './serverSlice.js';
+import { isAnyOf } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Presentation } from '../../types/presentation.js';
@@ -60,6 +62,15 @@ function restore(state: PresentationState, from: Snapshot[], to: Snapshot[]) {
 const presentationSlice = createSlice({
     name: 'presentation',
     initialState,
+    extraReducers(builder) {
+        builder
+            .addCase(signOut, () => initialState)
+            .addCase(deleteDocument.fulfilled, () => initialState)
+            .addMatcher(
+                isAnyOf(fetchDocument.fulfilled, createDocument.fulfilled),
+                (_, action) => ({ ...initialState, ...action.payload }),
+            );
+    },
     reducers: {
         setPresentation(_, { payload }: PayloadAction<Presentation>) {
             return {

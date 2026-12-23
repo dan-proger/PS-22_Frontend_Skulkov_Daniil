@@ -1,0 +1,103 @@
+.library {
+    min-height: 100vh;
+    background: #f3f6fb;
+}
+
+.library header,
+.tools,
+.links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.library header {
+    padding: 16px 5%;
+    background: #172540;
+    color: white;
+    justify-content: space-between;
+}
+
+.library header strong {
+    font-size: 20px;
+}
+
+.body {
+    max-width: 1180px;
+    margin: auto;
+    padding: 32px 5%;
+}
+
+.tools {
+    margin-bottom: 26px;
+}
+
+.tools h1,
+.links span {
+    margin-right: auto;
+}
+
+.tools button:first-of-type {
+    background: white;
+    color: #2256bf;
+    border: 1px solid #c8d6ed;
+}
+
+.empty {
+    text-align: center;
+    padding: 80px 20px;
+    background: white;
+    border: 1px dashed #b6c7df;
+    border-radius: 16px;
+    color: #516581;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 16px;
+    border: 1px solid #dfe6f2;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px #20376808;
+    min-width: 0;
+}
+
+.card:hover {
+    border-color: #8eadfa;
+}
+
+.card a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.card h3 {
+    margin: 16px 0 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.links {
+    color: #52657e;
+    font-size: 14px;
+}
+
+.links a {
+    color: #2355c9;
+}
+
+.links button {
+    background: none;
+    border: none;
+    color: #b42318;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
+}

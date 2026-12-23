@@ -1,16 +1,4 @@
-import type { SlideObject } from './objects.js';
-
-type Background =
-    | { type: 'none' }
-    | { type: 'color'; color: string }
-    | { type: 'image'; imageUrl: string }
-    | { type: 'gradient'; colors: string[]; angle: number; kind?: 'linear' | 'radial' };
-
-type Slide = {
-    id: string;
-    name: string;
-    background?: Background;
-    objects: SlideObject[];
-};
-
-export type { Background, Slide };
+import type { z } from 'zod';
+import type { BackgroundSchema, SlideSchema } from '../schemas/presentation.js';
+export type Slide = z.infer<typeof SlideSchema>;
+export type Background = z.infer<typeof BackgroundSchema>;

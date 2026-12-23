@@ -1,3 +1,4 @@
+import { PresentationSchema } from '../schemas/presentation.js';
 import type { Presentation } from '../types/presentation.js';
 import type { Slide } from '../types/slide.js';
 
@@ -37,7 +38,16 @@ function savePresentation(presentation: Presentation): string {
 }
 
 function loadPresentation(json: string): Presentation {
-    return JSON.parse(json) as Presentation;
+    const result = PresentationSchema.safeParse(JSON.parse(json));
+    if (!result.success) {
+        const issue = result.error.issues[0];
+        throw Error(
+            'Ошибка в поле ' +
+                (issue.path.join('.') || 'presentation') +
+                '. Проверьте формат презентации.',
+        );
+    }
+    return result.data;
 }
 
 export {

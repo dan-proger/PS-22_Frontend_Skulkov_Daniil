@@ -1,8 +1,9 @@
+import { serverReducer } from './slices/serverSlice.js';
 import { configureStore } from '@reduxjs/toolkit';
 import { presentationReducer } from './slices/presentationSlice.js';
 
 const store = configureStore({
-    reducer: { presentation: presentationReducer },
+    reducer: { server: serverReducer, presentation: presentationReducer },
     devTools: import.meta.env.DEV,
 });
 

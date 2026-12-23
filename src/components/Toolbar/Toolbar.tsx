@@ -41,6 +41,7 @@ function Toolbar({ presentation, slide, canUndo, canRedo, onUndo, onRedo }: Tool
     return (
         <header className={styles.toolbar}>
             <TextInput
+                maxLength={200}
                 value={presentation.name}
                 placeholder="Название презентации"
                 onChange={(event) => dispatch(updatePresentationName(event.target.value))}
@@ -56,7 +57,7 @@ function Toolbar({ presentation, slide, canUndo, canRedo, onUndo, onRedo }: Tool
                 onChange={image.readFile}
             />
             <Button text="Добавить изображение" onClick={image.chooseFile} />
-            <Button text="Сохранить" onClick={handleSave} />
+            <Button disabled={!presentation.name.trim()} text="Экспорт JSON" onClick={handleSave} />
             <Button
                 text={snapshot ? 'Экспорт…' : 'Экспорт PDF'}
                 disabled={!!snapshot}

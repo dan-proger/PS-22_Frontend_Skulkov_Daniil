@@ -6,16 +6,15 @@ import type { Slide } from '../../types/slide.js';
 import type { TextObject } from '../../types/objects.js';
 import { TextInput } from '../TextInput/TextInput.js';
 import { Button } from '../Button/Button.js';
+import { ColorField } from '../ColorField/ColorField.js';
 import styles from './TextStylePanel.module.css';
 
 function TextStylePanel({ slide, object }: { slide: Slide; object: TextObject }) {
     const [fontFamily, setFontFamily] = useState(object.fontFamily);
-    const [fontColor, setFontColor] = useState(object.fontColor);
     const [size, setSize] = useState(String(object.fontSize));
 
     useEffect(() => {
         setFontFamily(object.fontFamily);
-        setFontColor(object.fontColor);
         setSize(String(object.fontSize));
     }, [object]);
 
@@ -25,7 +24,7 @@ function TextStylePanel({ slide, object }: { slide: Slide; object: TextObject })
             updateTextObjectStyle(slide, {
                 objectId: object.id,
                 fontFamily,
-                fontColor,
+                fontColor: object.fontColor,
                 fontSize: object.fontSize,
                 ...change,
             }),
@@ -81,14 +80,12 @@ function TextStylePanel({ slide, object }: { slide: Slide; object: TextObject })
                     onClick={() => changeSize(String(object.fontSize + 1))}
                 />
             </div>
-            <label>
-                Цвет текста
-                <TextInput
-                    type="color"
-                    value={fontColor}
-                    onChange={(event) => apply({ fontColor: event.target.value })}
-                />
-            </label>
+            <ColorField
+                key={`${object.id}:${object.fontColor}`}
+                label="Цвет текста"
+                value={object.fontColor}
+                onApply={(fontColor) => apply({ fontColor })}
+            />
         </div>
     );
 }

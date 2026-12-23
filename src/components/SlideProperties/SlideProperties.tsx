@@ -12,12 +12,14 @@ import { addTextObject } from '../../functions/objects.js';
 import { useImageFile } from '../../hooks/useImageFile.js';
 import { Button } from '../Button/Button.js';
 import { TextInput } from '../TextInput/TextInput.js';
+import { ColorField } from '../ColorField/ColorField.js';
 import styles from './SlideProperties.module.css';
 
 function SlideProperties({ slide }: { slide: Slide }) {
     const [showBackground, setShowBackground] = useState(true);
     const background = slide.background;
     const gradient = background?.type === 'gradient' ? background : null;
+    const backgroundColor = background?.type === 'color' ? background.color : '#ffffff';
     const image = useImageFile((url) => dispatch(updateSlide, setSlideBackgroundImage(slide, url)));
 
     function addText(event: React.FormEvent<HTMLFormElement>) {
@@ -59,19 +61,14 @@ function SlideProperties({ slide }: { slide: Slide }) {
             />
             {showBackground && (
                 <>
-                    <label>
-                        Цвет фона
-                        <TextInput
-                            type="color"
-                            value={background?.type === 'color' ? background.color : '#ffffff'}
-                            onChange={(event) =>
-                                dispatch(
-                                    updateSlide,
-                                    setSlideBackgroundColor(slide, event.target.value),
-                                )
-                            }
-                        />
-                    </label>
+                    <ColorField
+                        key={`${background?.type}:${backgroundColor}`}
+                        label="Цвет фона"
+                        value={backgroundColor}
+                        onApply={(color) =>
+                            dispatch(updateSlide, setSlideBackgroundColor(slide, color))
+                        }
+                    />
                     <TextInput
                         ref={image.input}
                         type="file"
@@ -105,22 +102,20 @@ function SlideProperties({ slide }: { slide: Slide }) {
                             </label>
                             <div className={styles.colors}>
                                 {gradient.colors.map((color, index) => (
-                                    <label key={index}>
-                                        Цвет {index + 1}
-                                        <TextInput
-                                            type="color"
-                                            value={color}
-                                            onChange={(event) =>
-                                                changeGradient(
-                                                    gradient.colors.map((item, i) =>
-                                                        i === index ? event.target.value : item,
-                                                    ),
-                                                    gradient.angle,
-                                                    gradient.kind,
-                                                )
-                                            }
-                                        />
-                                    </label>
+                                    <ColorField
+                                        key={`${index}:${color}`}
+                                        label={`Цвет ${index + 1}`}
+                                        value={color}
+                                        onApply={(newColor) =>
+                                            changeGradient(
+                                                gradient.colors.map((item, i) =>
+                                                    i === index ? newColor : item,
+                                                ),
+                                                gradient.angle,
+                                                gradient.kind,
+                                            )
+                                        }
+                                    />
                                 ))}
                             </div>
                             {gradient.kind !== 'radial' && (

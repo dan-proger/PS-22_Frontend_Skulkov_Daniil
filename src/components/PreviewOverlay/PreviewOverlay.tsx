@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import type { Presentation } from '../../types/presentation.js';
 import { SlidePreview } from '../SlidePreview/SlidePreview.js';
 import { Button } from '../Button/Button.js';
@@ -23,7 +22,7 @@ function PreviewOverlay({
     const slide = slides[slideIndex];
     if (!slide) return null;
 
-    return createPortal(
+    return (
         <div className={styles.overlay}>
             <div className={styles.content}>
                 <SlidePreview slide={slide} />
@@ -36,8 +35,7 @@ function PreviewOverlay({
                 <Button text="Далее" onClick={onNext} disabled={slideIndex === slides.length - 1} />
                 <Button text="Закрыть" onClick={onClose} />
             </div>
-        </div>,
-        document.getElementById('overlay')!,
+        </div>
     );
 }
 

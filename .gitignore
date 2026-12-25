@@ -6,5 +6,7 @@ coverage/
 .env
 .env.local
 .env.*.local
-
-server/data/
+pocketbase/pb_data/
+pocketbase/*.exe
+pocketbase/*.zip
+pocketbase/checksums.txt

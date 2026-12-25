@@ -1,7 +1,8 @@
+import { undo, redo } from '../store/slices/historySlice.js';
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../store/hooks.js';
 import { getCanUndo, getCanRedo, getIsPreviewMode } from '../store/slices/selectors.js';
-import { undo, redo, setPreviewMode } from '../store/slices/presentationSlice.js';
+import { setPreviewMode } from '../store/slices/presentationSlice.js';
 
 function useHistoryUI() {
     const dispatch = useAppDispatch();

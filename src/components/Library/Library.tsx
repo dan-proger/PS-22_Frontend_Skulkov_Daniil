@@ -1,3 +1,4 @@
+import { pb } from '../../services/pocketbase.js';
 import { useEffect, useRef, type ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
@@ -24,7 +25,7 @@ export function Library() {
     }, [dispatch]);
 
     function logout() {
-        localStorage.removeItem('token');
+        pb.authStore.clear();
         dispatch(signOut());
         navigate('/login', { replace: true });
     }

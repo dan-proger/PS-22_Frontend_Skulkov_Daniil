@@ -1,14 +1,9 @@
+import { undo, redo } from '../store/slices/historySlice.js';
 import { it, expect } from 'vitest';
 import { createTestPresentation } from '../data.js';
 import { transformSlide } from '../functions/transform.js';
 import { store } from '../store/index.js';
-import {
-    addSlide,
-    transformObjects,
-    setPresentation,
-    undo,
-    redo,
-} from '../store/slices/presentationSlice.js';
+import { addSlide, transformObjects, setPresentation } from '../store/slices/presentationSlice.js';
 import {
     getPresentation,
     getActiveSlideId,

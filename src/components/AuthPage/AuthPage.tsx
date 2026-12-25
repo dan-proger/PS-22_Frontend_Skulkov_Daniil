@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Credentials, Registration } from '../../schemas/auth.js';
-import { authenticate } from '../../services/api.js';
+import { authenticate } from '../../services/pocketbase.js';
 import { TextInput } from '../TextInput/TextInput.js';
 import { Button } from '../Button/Button.js';
 import styles from './AuthPage.module.css';
@@ -24,7 +24,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         setBusy(true);
         try {
             await authenticate(mode, data.data);
-            navigate('/', { replace: true });
+            navigate(login ? '/' : '/login', { replace: true });
         } catch (reason) {
             setError(reason instanceof Error ? reason.message : 'Ошибка входа');
         } finally {

@@ -14,7 +14,6 @@ export const deleteDocument = createAsyncThunk('server/delete', api.remove);
 
 const initialState = {
     items: [] as DocumentData[],
-    saved: null as DocumentData | null,
     loading: false,
     saving: false,
     error: '',
@@ -35,24 +34,18 @@ const server = createSlice({
             .addCase(fetchList.fulfilled, (state, { payload }) => {
                 state.items = payload;
             })
-            .addCase(fetchDocument.fulfilled, (state, { payload }) => {
-                state.saved = payload;
-            })
-            .addCase(createDocument.fulfilled, (state, { payload }) => {
-                state.saved = payload;
+            .addCase(createDocument.fulfilled, (state) => {
                 state.notice = 'Презентация создана';
             })
             .addCase(deleteDocument.fulfilled, (state, { payload }) => {
                 state.items = state.items.filter((item) => item.presentation.id !== payload);
-                state.saved = null;
                 state.notice = 'Презентация удалена';
             })
             .addCase(saveDocument.pending, (state) => {
                 state.saving = true;
                 state.error = '';
             })
-            .addCase(saveDocument.fulfilled, (state, action) => {
-                state.saved = action.meta.arg;
+            .addCase(saveDocument.fulfilled, (state) => {
                 state.saving = false;
                 state.notice = 'Изменения сохранены';
             })

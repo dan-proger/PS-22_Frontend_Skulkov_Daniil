@@ -1,3 +1,4 @@
+import { pb } from './services/pocketbase.js';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { createBrowserRouter, RouterProvider, Navigate, Outlet } from 'react-router-dom';
@@ -6,9 +7,11 @@ import { AuthPage } from './components/AuthPage/AuthPage.js';
 import { Library } from './components/Library/Library.js';
 import { DocumentPage } from './components/DocumentPage/DocumentPage.js';
 import { Toast } from './components/Toast/Toast.js';
+
 function ProtectedRoute() {
-    return localStorage.getItem('token') ? <Outlet /> : <Navigate to="/login" replace />;
+    return pb.authStore.isValid ? <Outlet /> : <Navigate to="/login" replace />;
 }
+
 const router = createBrowserRouter([
     { path: '/login', element: <AuthPage key="login" mode="login" /> },
     { path: '/register', element: <AuthPage key="register" mode="register" /> },

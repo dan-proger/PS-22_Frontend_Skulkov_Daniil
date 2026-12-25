@@ -6,7 +6,8 @@ import { saveDocument } from '../store/slices/serverSlice.js';
 export function useAutosave() {
     const dispatch = useAppDispatch();
     const { presentation, activeSlideId } = useAppSelector((state) => state.presentation);
-    const { saved, saving, error } = useAppSelector((state) => state.server);
+    const saved = useAppSelector((state) => state.history.saved);
+    const { saving, error } = useAppSelector((state) => state.server);
     const dirty =
         !!presentation &&
         (presentation !== saved?.presentation || activeSlideId !== saved.activeSlideId);

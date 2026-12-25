@@ -4,7 +4,7 @@ const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const imageUrl = z
     .string()
     .regex(
-        /^\/uploads\/[a-f0-9-]{36}\.(png|jpg|gif|webp)$/,
+        /^\/api\/files\/[a-z0-9_]+\/[a-z0-9]+\/[a-z0-9_.%-]+\.(png|jpe?g|gif|webp)$/i,
         'Нужна ссылка на загруженное изображение',
     );
 const position = z.object({

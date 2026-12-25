@@ -1,12 +1,9 @@
+import { undo, redo } from '../store/slices/historySlice.js';
 import { it, expect } from 'vitest';
+import { rootReducer } from '../store/index.js';
 import { configureStore } from '@reduxjs/toolkit';
+import { updatePresentationName } from '../store/slices/presentationSlice.js';
 import {
-    presentationReducer,
-    updatePresentationName,
-    undo,
-} from '../store/slices/presentationSlice.js';
-import {
-    serverReducer,
     fetchDocument,
     saveDocument,
     deleteDocument,
@@ -17,7 +14,7 @@ import { Registration } from '../schemas/auth.js';
 import { DocumentSchema } from '../schemas/presentation.js';
 function prepare() {
     const store = configureStore({
-        reducer: { presentation: presentationReducer, server: serverReducer },
+        reducer: rootReducer,
     });
     const presentation = createPresentation('First');
     const data = { presentation, activeSlideId: presentation.slides[0].id };
@@ -29,7 +26,7 @@ it('does not duplicate history when a save finishes', () => {
     store.dispatch(updatePresentationName('Second'));
     const draft = { ...data, presentation: store.getState().presentation.presentation! };
     store.dispatch(saveDocument.fulfilled(structuredClone(draft), 'save', draft));
-    expect(store.getState().presentation.past).toHaveLength(1);
+    expect(store.getState().history.past).toHaveLength(1);
     store.dispatch(undo());
     expect(store.getState().presentation.presentation?.name).toBe('First');
 });
@@ -39,7 +36,7 @@ it('keeps edits made during an earlier save', () => {
     store.dispatch(updatePresentationName('Latest'));
     store.dispatch(saveDocument.fulfilled(data, 'save', data));
     expect(store.getState().presentation.presentation?.name).toBe('Latest');
-    expect(store.getState().server.saved?.presentation.name).toBe('First');
+    expect(store.getState().history.saved?.presentation.name).toBe('First');
 });
 it('resets undo and redo when switching documents, creating and deleting', () => {
     const { store, data } = prepare();
@@ -52,8 +49,8 @@ it('resets undo and redo when switching documents, creating and deleting', () =>
         store.dispatch(updatePresentationName('B'));
         store.dispatch(undo());
         store.dispatch(action);
-        expect(store.getState().presentation.past).toEqual([]);
-        expect(store.getState().presentation.future).toEqual([]);
+        expect(store.getState().history.past).toEqual([]);
+        expect(store.getState().history.future).toEqual([]);
     }
 });
 it('rejects invalid files, repeated IDs and an unknown active slide', () => {
@@ -73,4 +70,22 @@ it('checks password confirmation', () => {
             passwordConfirm: 'abcdeg',
         }).success,
     ).toBe(false);
+});
+
+it('keeps redo available when an undo is autosaved', () => {
+    const { store, data } = prepare();
+    store.dispatch(updatePresentationName('Second'));
+    store.dispatch(undo());
+    store.dispatch(saveDocument.fulfilled(structuredClone(data), 'save', data));
+    expect(store.getState().history.future).toHaveLength(1);
+    store.dispatch(redo());
+    expect(store.getState().presentation.presentation?.name).toBe('Second');
+});
+
+it('keeps the previous saved version on failure', () => {
+    const { store, data } = prepare();
+    store.dispatch(updatePresentationName('Offline'));
+    store.dispatch(saveDocument.rejected(new Error('Offline'), 'save', data));
+    expect(store.getState().history.saved).toEqual(data);
+    expect(store.getState().history.past).toHaveLength(1);
 });

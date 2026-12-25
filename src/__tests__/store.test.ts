@@ -1,3 +1,4 @@
+import { undo, redo } from '../store/slices/historySlice.js';
 import { beforeEach, expect, it } from 'vitest';
 import { createTestPresentation } from '../data.js';
 import { store } from '../store/index.js';
@@ -10,8 +11,6 @@ import {
     moveSlide,
     duplicateSlide,
     removeSlides,
-    undo,
-    redo,
     addTextObject,
     addImageObject,
     removeSelectedObjects,

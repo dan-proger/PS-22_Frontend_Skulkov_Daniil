@@ -1,6 +1,5 @@
 import { fetchDocument, createDocument, deleteDocument, signOut } from './serverSlice.js';
-import { isAnyOf } from '@reduxjs/toolkit';
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, isAnyOf } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Presentation } from '../../types/presentation.js';
 import type { Slide } from '../../types/slide.js';
@@ -10,14 +9,11 @@ import { updatePresentationName as rename } from '../../functions/presentation.j
 import { transformSlide } from '../../functions/transform.js';
 import type { Gesture } from '../../functions/transform.js';
 
-type Snapshot = { presentation: Presentation; activeSlideId: string | null };
 type PresentationState = {
     presentation: Presentation | null;
     activeSlideId: string | null;
     isPreviewMode: boolean;
     selectedObjectIds: string[];
-    past: Snapshot[];
-    future: Snapshot[];
 };
 
 const initialState: PresentationState = {
@@ -25,18 +21,14 @@ const initialState: PresentationState = {
     activeSlideId: null,
     isPreviewMode: false,
     selectedObjectIds: [],
-    past: [],
-    future: [],
 };
 
-function commit(
+function applyPresentation(
     state: PresentationState,
     presentation: Presentation,
     activeSlideId = state.activeSlideId,
 ) {
     if (!state.presentation || state.presentation === presentation) return;
-    state.past.push({ presentation: state.presentation, activeSlideId: state.activeSlideId });
-    state.future = [];
     state.presentation = presentation;
     if (activeSlideId !== state.activeSlideId) state.selectedObjectIds = [];
     state.activeSlideId = activeSlideId;
@@ -47,16 +39,7 @@ function editSlide(state: PresentationState, slideId: string, change: (slide: Sl
     const slide = model?.slides.find((item) => item.id === slideId);
     if (!model || !slide) return;
     const updated = change(slide);
-    if (updated !== slide) commit(state, slides.updateSlide(model, updated));
-}
-
-function restore(state: PresentationState, from: Snapshot[], to: Snapshot[]) {
-    const snapshot = from.pop();
-    if (!snapshot || !state.presentation) return;
-    to.push({ presentation: state.presentation, activeSlideId: state.activeSlideId });
-    state.presentation = snapshot.presentation;
-    state.activeSlideId = snapshot.activeSlideId;
-    state.selectedObjectIds = [];
+    if (updated !== slide) applyPresentation(state, slides.updateSlide(model, updated));
 }
 
 const presentationSlice = createSlice({
@@ -93,7 +76,7 @@ const presentationSlice = createSlice({
         },
         updatePresentationName(state, { payload }: PayloadAction<string>) {
             if (state.presentation && state.presentation.name !== payload)
-                commit(state, rename(state.presentation, payload));
+                applyPresentation(state, rename(state.presentation, payload));
         },
         addSlide: {
             prepare(model: Presentation) {
@@ -101,7 +84,7 @@ const presentationSlice = createSlice({
             },
             reducer(state, { payload }: PayloadAction<Slide>) {
                 if (!state.presentation) return;
-                commit(
+                applyPresentation(
                     state,
                     { ...state.presentation, slides: [...state.presentation.slides, payload] },
                     payload.id,
@@ -118,7 +101,7 @@ const presentationSlice = createSlice({
                 if (!state.presentation || payload.index < 0) return;
                 const list = [...state.presentation.slides];
                 list.splice(payload.index + 1, 0, payload.copy);
-                commit(state, { ...state.presentation, slides: list }, payload.copy.id);
+                applyPresentation(state, { ...state.presentation, slides: list }, payload.copy.id);
             },
         },
         removeSlides: {
@@ -129,12 +112,12 @@ const presentationSlice = createSlice({
                 const active =
                     payload.slides.find((slide) => slide.id === state.activeSlideId) ??
                     payload.slides[0];
-                commit(state, payload, active.id);
+                applyPresentation(state, payload, active.id);
             },
         },
         moveSlide(state, { payload }: PayloadAction<{ slideId: string; newIndex: number }>) {
             if (state.presentation)
-                commit(
+                applyPresentation(
                     state,
                     slides.moveSlide(state.presentation, payload.slideId, payload.newIndex),
                 );
@@ -225,12 +208,6 @@ const presentationSlice = createSlice({
             if (state.activeSlideId)
                 editSlide(state, state.activeSlideId, slides.clearSlideBackground);
         },
-        undo(state) {
-            restore(state, state.past, state.future);
-        },
-        redo(state) {
-            restore(state, state.future, state.past);
-        },
     },
 });
 
@@ -264,8 +241,6 @@ const {
     setSlideBackgroundImage,
     setSlideBackgroundGradient,
     clearSlideBackground,
-    undo,
-    redo,
 } = presentationSlice.actions;
 
 export {
@@ -288,7 +263,5 @@ export {
     setSlideBackgroundImage,
     setSlideBackgroundGradient,
     clearSlideBackground,
-    undo,
-    redo,
 };
 export type { PresentationState };

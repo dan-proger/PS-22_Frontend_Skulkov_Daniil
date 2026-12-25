@@ -1,5 +1,5 @@
 import { useRef, type ChangeEvent } from 'react';
-import { upload } from '../services/api.js';
+import { upload } from '../services/storage.js';
 import { useAppDispatch } from '../store/hooks.js';
 import { notify } from '../store/slices/serverSlice.js';
 function useImageFile(onLoad: (url: string) => void) {
